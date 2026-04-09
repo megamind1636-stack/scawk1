@@ -1,0 +1,320 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-mono, monospace); }
+  .notes { max-width: 780px; padding: 1rem 0 2rem; }
+  .section { margin-bottom: 2rem; }
+  .section-title {
+    font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--color-text-secondary); margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 500; color: var(--color-text-primary);
+    margin-bottom: 8px;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--color-text-primary);
+  }
+  pre {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 14px;
+    margin-top: 8px;
+    overflow-x: auto;
+    line-height: 1.7;
+    color: var(--color-text-primary);
+  }
+  .note {
+    font-size: 13px; color: var(--color-text-secondary); margin-top: 6px;
+    line-height: 1.6;
+  }
+  .warn {
+    font-size: 12px; color: var(--color-text-warning);
+    background: var(--color-background-warning);
+    border: 0.5px solid var(--color-border-warning);
+    border-radius: var(--border-radius-md);
+    padding: 6px 10px; margin-top: 8px;
+  }
+  .tip {
+    font-size: 12px; color: var(--color-text-success);
+    background: var(--color-background-success);
+    border: 0.5px solid var(--color-border-success);
+    border-radius: var(--border-radius-md);
+    padding: 6px 10px; margin-top: 8px;
+  }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px;
+    border-radius: 4px; margin-right: 4px; margin-bottom: 4px;
+  }
+  .tag-blue { background: #E6F1FB; color: #0C447C; }
+  .tag-amber { background: #FAEEDA; color: #633806; }
+  .tag-red { background: #FCEBEB; color: #791F1F; }
+  .tag-green { background: #EAF3DE; color: #27500A; }
+  @media (prefers-color-scheme: dark) {
+    .tag-blue { background: #0C447C; color: #B5D4F4; }
+    .tag-amber { background: #633806; color: #FAC775; }
+    .tag-red { background: #791F1F; color: #F7C1C1; }
+    .tag-green { background: #27500A; color: #C0DD97; }
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .divider { height: 0.5px; background: var(--color-border-tertiary); margin: 1.5rem 0; }
+  .inline-note { font-size: 12px; color: var(--color-text-secondary); font-style: italic; margin-top: 4px; }
+</style>
+
+<div class="notes">
+
+  <div class="section">
+    <div class="section-title">AWK — structure of a program</div>
+    <div class="card">
+      <div class="card-title">3 blocks</div>
+      <pre>BEGIN  { # initialization only. file is NOT read here.
+         # set variables to 0, etc.
+       }
+
+       { # body / main block. file is read LINE BY LINE here.
+         # do all filtering, computation, manipulation here.
+       }
+
+END    { # after all lines are read.
+         # print totals, averages, final results.
+       }</pre>
+      <div class="tip">Can skip any block. Can write multiple BEGIN/END — valid, but bad practice.</div>
+      <div class="warn">Never initialize inside body! Every line reinitializes it to 0.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Running an AWK script</div>
+      <pre>#!/usr/bin/gawk -f          # shebang for awk script files
+gawk -f script.awk file.txt   # run script on a file</pre>
+      <div class="note">Give execute permission: <code>chmod +x script.awk</code></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Column variables (fields)</div>
+    <div class="card">
+      <pre># Sample file: Name Age Position Salary
+# Alice  32  Engineer  60000
+
+$1 → Name (1st column)
+$2 → Age
+$3 → Position
+$4 → Salary
+$0 → ENTIRE line</pre>
+      <div class="warn">$1, $2... are column numbers, NOT variables you pass. Don't confuse.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">NR — number of records</div>
+    <div class="card">
+      <pre>END { print "Total lines:", NR }   # correct usage</pre>
+      <div class="note">NR always increments whenever a line is read — regardless of conditions. Even if the body condition is false, NR still goes up.</div>
+      <div class="warn">Don't print NR in the body to count total lines. Use END block for final total.</div>
+      <div class="tip">If you need to skip the header, use NR > 1 instead of NR as total count. Or use your own counter variable.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Common operations</div>
+    <div class="cols">
+      <div class="card">
+        <div class="card-title">Print specific columns</div>
+        <pre>{ print $1, $3 }</pre>
+        <div class="inline-note">prints name and position</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Filter by condition</div>
+        <pre>$2 > 25 { print $1, $2, $3 }</pre>
+        <div class="inline-note">age > 25, print 3 fields</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Convert to uppercase</div>
+        <pre>{ print toupper($0) }</pre>
+        <div class="inline-note">$0 = entire line</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Exact string match</div>
+        <pre>$3 == "Engineer" { print $1, $4 }</pre>
+        <div class="inline-note">case sensitive, exact spelling</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sum and average</div>
+    <div class="card">
+      <div class="card-title">Sum of salaries</div>
+      <pre>{ sum += $4 }            # shortcut for sum = sum + $4
+END { print "Total:", sum }</pre>
+      <div class="note">You don't need to initialize sum = 0 explicitly. AWK sets it to 0 automatically. But it's good practice.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Average salary</div>
+      <pre>{ total += $4; count++ }
+END { print "Average:", total/count }</pre>
+      <div class="warn">Don't use NR for the denominator if there's a header line — use your own counter.</div>
+      <div class="tip">NR - 1 works if exactly one header, but using a counter is safer and cleaner.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Skipping the header line</div>
+    <div class="card">
+      <div class="card-title">Method 1 — NR > 1</div>
+      <pre>NR > 1 { print $1, $2 }</pre>
+    </div>
+    <div class="card">
+      <div class="card-title">Method 2 — next keyword</div>
+      <pre>NR == 1 { next }         # skip line 1, continue to rest
+{ print $1, $2 }</pre>
+      <div class="note"><code>next</code> = jump to the next line immediately. Rest of body is skipped for that line.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Method 3 — regex pattern (skip lines starting with #)</div>
+      <pre>$0 !~ /^#/ { print toupper($0) }</pre>
+      <div class="inline-note">!~ means "does not match"</div>
+    </div>
+    <div class="warn">Classic mistake: forgot to skip header → string "Employee" becomes "maximum age" because AWK doesn't error on string-number comparison, it just treats string as higher.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Regex matching in AWK</div>
+    <div class="card">
+      <pre># Pattern matching (regex) — use ~ and !~
+$0 ~ /Engineer/    { print }   # line contains "Engineer"
+$0 !~ /^#/         { print }   # line does NOT start with #
+$3 ~ /^Eng/        { print }   # $3 starts with "Eng"
+
+# Exact match — use == (no regex allowed here)
+$3 == "Engineer"   { print }   # exact string match only</pre>
+      <div class="warn">Don't do: <code>$4 == /[0-9]+/</code>  — regex inside == is NOT allowed. Use ~ for regex matching.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">if / else + max value</div>
+    <div class="card">
+      <div class="card-title">Find maximum age</div>
+      <pre>BEGIN { max = 0 }        # initialize in BEGIN, not body!
+
+NR > 1 {
+  if ($2 > max) max = $2
+}
+
+END { print "Max age:", max }</pre>
+      <div class="warn">If you initialize max = 0 inside the body, it resets to 0 every line. Always use BEGIN block for initialization.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">for loop inside AWK (prime number example)</div>
+    <div class="card">
+      <pre>{ 
+  n = $1
+  count = 0          # initialize INSIDE body — resets per line (intentional here!)
+  for (i = 2; i < n; i++) {
+    if (n % i == 0) { count++; break }
+  }
+  if (count == 1) print n, "is prime"
+  else            print n, "is not prime"
+}</pre>
+      <div class="tip">For per-line counters like this, initializing inside body is correct — it resets for each number. For running totals, use BEGIN or outside the loop.</div>
+      <div class="note">AWK for loop syntax: <code>for (init; condition; increment)</code> — same as C.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Multiple conditions — AND / OR</div>
+    <div class="card">
+      <pre># AND — both must be true
+NR > 1 && $2 > 25 && $4 > 30000 { print $1 }
+
+# OR — at least one must be true
+NR > 1 && ($2 > 25 || $4 > 50000) { print $1 }</pre>
+      <div class="note">Use parentheses to group OR conditions clearly.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">cut command (quick reference)</div>
+    <div class="cols">
+      <div class="card">
+        <div class="card-title">By character position</div>
+        <pre>cut -c3          # 3rd char
+cut -c2,7        # 2nd and 7th
+cut -c2-7        # chars 2 to 7
+cut -c-4         # first 4 chars
+cut -c30-        # from 30 to end</pre>
+      </div>
+      <div class="card">
+        <div class="card-title">By field/column</div>
+        <pre>cut -f1-3        # TSV: fields 1-3
+cut -d' ' -f4    # space delimited, field 4
+cut -d',' -f1-3  # CSV, first 3 fields
+cut -f2-         # field 2 to end</pre>
+        <div class="inline-note">-f auto-detects tab. -d needed for others.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">sort command (quick reference)</div>
+    <div class="card">
+      <pre>sort file.txt            # alphabetical (lexicographic)
+sort -r file.txt         # reverse order
+sort -n file.txt         # numeric sort (not dictionary!)
+sort -nr file.txt        # numeric + reverse (descending)
+
+# Sort by specific column (tab-separated)
+sort -k2 -n -r -t$'\t' file.txt
+
+# Sort by column, pipe-separated
+sort -k2 -n -r -t'|' file.txt</pre>
+      <div class="warn">Default sort is LEXICOGRAPHIC. 100 comes before 99 lexicographically! Always use -n for number columns.</div>
+      <div class="note">For tab separator: use <code>-t$'\t'</code> (with dollar sign). Dollar sign needed because \t is a two-character escape — dollar makes bash interpret it as a tab. For |, , or space: no dollar needed, just write the char directly.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Common pitfalls (Swati ma'am's list)</div>
+    <div class="card">
+      <div class="pill-row">
+        <span class="tag tag-red">Initializing in body</span>
+        <span class="tag tag-red">Using NR with headers</span>
+        <span class="tag tag-red">Regex inside ==</span>
+        <span class="tag tag-red">Forgot -n for numeric sort</span>
+        <span class="tag tag-amber">Printing NR in body</span>
+        <span class="tag tag-amber">String vs number comparison</span>
+        <span class="tag tag-amber">Writing variable inside quotes</span>
+        <span class="tag tag-green">Use BEGIN for totals/max init</span>
+        <span class="tag tag-green">Use END to print final results</span>
+        <span class="tag tag-green">Use count++ over NR for filtered data</span>
+      </div>
+      <pre style="margin-top: 12px;"># Wrong: variable inside quotes — prints literal "sum"
+END { print "Total sum" }         
+
+# Correct: variable outside quotes
+END { print "Total sum", sum }</pre>
+    </div>
+  </div>
+
+</div>
